@@ -18,6 +18,10 @@ on:
         description: "Directory that holds Terraform or OpenTofu code"
         required: true
         type: string
+      ecr_public_login:
+        description: Authenticate Helm with Amazon ECR Public
+        type: boolean
+        default: false
       tofu_version:
         description: "Tofu Version"
         required: false
@@ -66,6 +70,13 @@ jobs:
         aws-region: ${{ vars.AWS_REGION }}
         role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/GitHubActions
         role-session-name: GitHubActions
+
+    - name: Sign in to Amazon ECR Public
+      if: inputs.ecr_public_login
+      shell: bash
+      run: |
+        aws ecr-public get-login-password --region us-east-1 |
+          helm registry login public.ecr.aws --username AWS --password-stdin
 
     # Commented out for now - using public modules only
     # - uses: actions/create-github-app-token@v2.1.4
